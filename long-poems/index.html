@@ -50,7 +50,9 @@ const pronunciationAliases=[
  ['右手秉遗穗','右手饼遗穗'],['曾不事农桑','层不事农桑'],
  ['吏禄三百石','吏禄三百担'],['江天一色无纤尘','江天一色无先尘'],
  ['谁家今夜扁舟子','谁家今夜篇舟子'],
- ['少小去乡邑','绍小去乡邑'],['不得中顾私','不德中顾私']
+ ['少小去乡邑','绍小去乡邑'],['不得中顾私','不德中顾私'],
+ // “一”在四声的“色、片”前读二声；页面原文仍显示“一”。
+ ['江天一色','江天姨色'],['白云一片','白云姨片']
 ];
 function speechText(text){for(const [a,b] of pronunciationAliases)text=text.replaceAll(a,b);return text}
 function start(){if(!synth)return;if(!availableCount()){noUnlearned();return}if(isLearned(index)){stop();index=nextAvailable(index,1);line=0;render()}stop();playing=true;const my=token;$('play').textContent='Ⅱ 暂停朗读';function speak(){if(!playing||my!==token)return;const p=poems[index],segments=[p[0],p[1].replace('·','，'),...p[2].split('\n')];if(line>=segments.length){line=0;highlight();if($('loop').checked||$('auto').checked){status($('loop').checked?'本首朗读完成 · 1秒后再次朗读':'本首朗读完成 · 1秒后播放下一首');setTimeout(()=>{if(my!==token||!playing)return;if(!$('auto').checked&&!$('loop').checked){stop();highlight();status('本首朗读完成');return}if(!$('loop').checked)index=nextAvailable(index,1);render();start()},1000)}else{playing=false;$('play').textContent='↻ 再听一遍';highlight();status($('auto').checked?'3首已全部朗读完成':'本首朗读完成')}return}highlight();status(line<2?'正在朗读诗名与作者':'正在朗读 · 第'+(line-1)+'句');const u=new SpeechSynthesisUtterance(speechText(segments[line]));currentUtterance=u;u.lang='zh-CN';u.rate=Number($('rate').value);const selected=voices.find(v=>v.voiceURI===$('voice').value);if(selected)u.voice=selected;u.onend=()=>{if(my!==token||!playing)return;line++;speak()};u.onerror=e=>{if(my!==token||e.error==='canceled'||e.error==='interrupted')return;stop();highlight();status('朗读未能启动，请重新点击播放，或换一个中文声音。')};synth.speak(u)}speak()}
